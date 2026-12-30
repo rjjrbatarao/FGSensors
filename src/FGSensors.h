@@ -46,6 +46,26 @@
 #include <Wire.h>
 #include "FGCrc.h"
 
+#if __has_include("esp_arduino_version.h")
+#include "esp_arduino_version.h"
+#if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(2, 0, 0)
+#warning("Compat mode")
+#endif
+#else
+//#warning("FGSensors: no esp_arduino_version.h file, likely 1.0.x")
+#endif
+
+#if __has_include("esp_idf_version.h")
+#include "esp_idf_version.h"
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(3, 3, 0)
+//#warning("IDF is 3.3 or later, FGSensors file timestamps are enabled")
+#endif
+#else
+#define CONFIG_FGSENSORS_FOR_IDF_3_2      /* For old IDF 3.2 compatibility, core release 1.0.4 - no timestamps */
+//#warning("IDF < 3.3, no FGSensors file timestamps")
+#endif
+
+
 #define IIC_REGISTER_LENGTH 44
 #define IIC_OPTION_BYTE 0b11111111
 #define IIC_DEBUG
@@ -58,12 +78,20 @@
 #define DEBUG(...)
 #endif
 
+//#define ESP32_DEFAULT
+
+
 #if defined(ESP8266)
-#define I2C_SDA 5
-#define I2C_SCL 4
+	#define I2C_SDA 5
+	#define I2C_SCL 4
 #elif defined(ESP32)
-#define I2C_SDA 4
-#define I2C_SCL 5
+	#ifdef ESP32_DEFAULT
+		#define I2C_SDA 21
+		#define I2C_SCL 22
+	#else
+		#define I2C_SDA 4
+		#define I2C_SCL 5
+	#endif
 #else
 //#define I2C_SDA 4
 //#define I2C_SCL 5

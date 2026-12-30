@@ -108,6 +108,7 @@ bool FGSensors::fgUpdate(uint16_t interval, uint16_t offset)
             {
                 char y = _wire->read();
                 _sensor_register[i] = (uint8_t)y;
+				yield();
             }
             if (FGCrc16(_sensor_register, n_receive - 2) != (uint16_t)((_sensor_register[n_receive - 1] << 8) | _sensor_register[n_receive - 2]))
             {
@@ -184,6 +185,7 @@ int FGSensors::fgWriteBytes(uint8_t offset, uint8_t *new_data)
     for (int i = 0; i < 4; i++)
     {
         _wire->write(new_data[i]);
+		yield();
 		delay(1);
     }
     int error = _wire->endTransmission();
@@ -247,7 +249,8 @@ bool FGSensors::fgIICReady()
     {
         _wire->beginTransmission(_sensor_address);
         ready = (_wire->endTransmission() == 0);
-		delay(1);
+		yield();
+		//delay(1);
     }
     return ready;
 }
@@ -262,7 +265,8 @@ void FGSensors::fgScan()
     uint8_t cnt = 0;
     for (uint8_t i = 0; i < 128; i++)
     {
-		delay(1);
+		//delay(1);
+		yield();
         Wire.beginTransmission(i);
         uint8_t ec = Wire.endTransmission(true);
         if (ec == 0)
