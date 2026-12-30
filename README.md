@@ -1,5 +1,5 @@
 # FGSensors
-Farmgate sensors library v1.0.0
+Farmgate sensors library v1.0.1
 
 ## Supported sensors
 * EC Isolated Digital Sensor
