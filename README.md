@@ -42,3 +42,82 @@ Farmgate sensors library v1.0.1
          1 - enable - default
          0 - disable
 ```
+## Full example 
+```c++
+#include <Arduino.h>
+#include <Wire.h>
+#include <FGSensors.h>
+
+FGSensors temp_sensor(0x010);
+FGSensors ec_sensor(0x09);
+FGSensors ph_sensor(0x08);
+
+float temp_value = 0.0;
+float ec_value = 0.0;
+float ph_value = 0.0;
+float temp_raw = 0.0;
+float ec_raw = 0.0;
+float ph_raw = 0.0;
+uint8_t state = 0;
+
+void setup() {
+  Serial.begin(115200);
+  temp_sensor.begin();
+  ec_sensor.begin();
+  ph_sensor.begin();
+  temp_sensor.fgScan();
+}
+
+
+void loop() {
+
+  if (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == 'r') {
+      ESP.restart();
+    }
+  }
+  
+  if (temp_sensor.fgUpdate(250, 100)) {
+    temp_value = temp_sensor.fgReadValue(SENS_VALUE_START);
+    temp_raw = temp_sensor.fgReadValue(RAW_VALUE_START);
+
+    state++;
+  }
+  if (ec_sensor.fgUpdate(250, 50)) {
+    ec_sensor.fgSetCalibration(CAL_TEMP_START, temp_value);
+    ec_value = ec_sensor.fgReadValue(SENS_VALUE_START);
+    ec_raw = ec_sensor.fgReadValue(RAW_VALUE_START);
+
+    state++;
+  }
+  if (ph_sensor.fgUpdate(250, 0)) {
+    ph_sensor.fgSetCalibration(CAL_TEMP_START, temp_value);
+    ph_value = ph_sensor.fgReadValue(SENS_VALUE_START);
+    ph_raw = ph_sensor.fgReadValue(RAW_VALUE_START);
+
+    state++;
+  }
+  if (state >= 3) {
+    state = 0;
+    Serial.print("ec:");
+    Serial.print(ec_value);
+    Serial.print(", raw:");
+    Serial.print(ec_raw);
+    Serial.print(", temp:");
+    Serial.print(temp_value);
+    Serial.print(", raw:");
+    Serial.print(temp_raw);
+    Serial.print(", ph:");
+    Serial.print(ph_value);
+    Serial.print(", raw:");
+    Serial.println(ph_raw);
+
+    if (isnan(ec_raw) || isnan(temp_raw) || isnan(ph_raw) ) {
+      Serial.println("Failed to read from FG sensors!");
+      return;
+    }
+  }
+}
+```
+
